@@ -1,0 +1,44 @@
+services:
+  ros:
+    build: .
+    container_name: ros2_humble_dev
+    network_mode: host
+    ipc: host
+    privileged: true
+
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /root/ws/install/setup.bash"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+    environment:
+      - ROS_DOMAIN_ID=42
+      - MUJOCO_GL=egl
+      - DISPLAY=${DISPLAY}
+      - XAUTHORITY=/tmp/.Xauthority
+      - QT_X11_NO_MITSHM=1
+      - XDG_RUNTIME_DIR=/tmp/runtime-${UID}
+
+    volumes:
+      - ./ws/src:/root/ws/src
+      - ws_build:/root/ws/build
+      - ws_install:/root/ws/install
+      - ws_log:/root/ws/log
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${HOME}/.Xauthority:/tmp/.Xauthority:ro
+
+    working_dir: /root/ws
+    gpus: all
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+
+    tty: true
+    stdin_open: true
+    command: bash -lc "exec bash"
+
+volumes:
+  ws_build:
+  ws_install:
+  ws_log:
